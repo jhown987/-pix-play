@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10121b">
+<title>PIX PLAY</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10121b;color:white;font-family:Arial}
+header{padding:20px;background:#191e2b;font-size:27px;font-weight:bold}
+header span{color:#42e98b}
+main{padding:16px 16px 90px;max-width:650px;margin:auto}
+section{display:none}
+section.active{display:block}
+.card{background:#202638;padding:16px;border-radius:15px;margin:12px 0}
+.poster{background:linear-gradient(135deg,#783c69,#263a68);padding:24px;border-radius:15px;margin:12px 0}
+button{cursor:pointer}
+.action{background:#35db80;color:#102018;border:0;border-radius:10px;padding:13px;width:100%;font-weight:bold;margin-top:10px}
+nav{position:fixed;bottom:0;left:0;width:100%;display:flex;background:#191e2b}
+nav button{flex:1;background:none;border:0;color:white;padding:14px 2px;font-size:12px}
+small{color:#b8bfd0}
+</style>
+</head>
+<body>
+<header>PIX <span>PLAY</span> 🎬</header>
+<main>
+<section id="inicio" class="active">
+<h2>Bem-vindo ao PIX PLAY!</h2>
+<div class="card">
+<small>SUAS MOEDAS</small>
+<h1>🪙 <span id="coins">0</span></h1>
+</div>
+<h3>🎬 Novelinhas</h3>
+<div class="poster">
+<h2>AMOR POR INTERESSE</h2>
+<p>Uma paixão, uma fortuna e uma mentira.</p>
+<button class="action" onclick="episodio()">▶ Assistir episódio</button>
+</div>
+<div class="poster">
+<h2>TRAÍDA PELA MELHOR AMIGA</h2>
+<p>Uma história de amizade e vingança.</p>
+<button class="action" onclick="episodio()">▶ Assistir história</button>
+</div>
+<div id="ep" class="card" hidden>
+<h3>Amor por Interesse - Episódio 1</h3>
+<p>Marina conhece Rafael e acredita ter encontrado o amor. Mas ele esconde um segredo milionário.</p>
+<small>História demonstrativa. Vídeos serão adicionados posteriormente.</small>
+<button class="action" onclick="document.getElementById('ep').hidden=true">Voltar</button>
+</div>
+</section>
+
+<section id="videos">
+<h2>📱 Feed de vídeos</h2>
+<div class="card">
+<h3>🎬 Vídeos e criadores</h3>
+<p>Espaço para novelinhas e vídeos curtos.</p>
+<small>Vídeos reais serão adicionados posteriormente.</small>
+</div>
+</section>
+
+<section id="jogos">
+<h2>🎮 Quiz</h2>
+<div class="card">
+<h3 id="pergunta"></h3>
+<div id="opcoes"></div>
+<p id="resultado"></p>
+<button class="action" id="proxima" onclick="nova()" hidden>Próxima pergunta</button>
+</div>
+</section>
+
+<section id="carteira">
+<h2>💰 Minha carteira</h2>
+<div class="card">
+<small>MOEDAS DE DEMONSTRAÇÃO</small>
+<h1>🪙 <span id="saldo">0</span></h1>
+<p>As moedas ainda não têm valor monetário.</p>
+</div>
+<div class="card">
+<h3>💸 Resgate via Pix</h3>
+<p>Saque mínimo planejado: R$ 5,00.</p>
+<button class="action" onclick="alert('Pagamentos reais ainda não estão habilitados.')">Solicitar saque</button>
+</div>
+</section>
+
+<section id="perfil">
+<h2>👤 Meu perfil</h2>
+<div class="card">
+<h3>Jogador PIX PLAY</h3>
+<p>Bem-vindo à nossa comunidade!</p>
+<p>Moedas: <span id="perfilcoins">0</span></p>
+</div>
+</section>
+</main>
+
+<nav>
+<button onclick="aba('inicio')">🏠<br>Início</button>
+<button onclick="aba('videos')">📱<br>Vídeos</button>
+<button onclick="aba('jogos')">🎮<br>Jogos</button>
+<button onclick="aba('carteira')">💰<br>Carteira</button>
+<button onclick="aba('perfil')">👤<br>Perfil</button>
+</nav>
+
+<script>
+let moedas=Number(localStorage.getItem('pixcoins')||0);
+let rodada=0;
+let respondeu=false;
+const perguntas=[
+{q:"Qual é a capital do Brasil?",a:["São Paulo","Brasília","Rio de Janeiro"],c:1},
+{q:"Quantos dias tem uma semana?",a:["5","6","7"],c:2},
+{q:"Qual é o planeta vermelho?",a:["Marte","Vênus","Saturno"],c:0}
+];
+function atualizar(){
+['coins','saldo','perfilcoins'].forEach(id=>{
+document.getElementById(id).textContent=moedas;
+});
+}
+function aba(id){
+document.querySelectorAll('main section').forEach(s=>s.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+}
+function episodio(){
+document.getElementById('ep').hidden=false;
+}
+function mostrar(){
+let p=perguntas[rodada];
+document.getElementById('pergunta').textContent=p.q;
+document.getElementById('resultado').textContent='';
+document.getElementById('proxima').hidden=true;
+respondeu=false;
+document.getElementById('opcoes').innerHTML=p.a.map((a,i)=>
+`<button class="action" onclick="responder(${i})">${a}</button>`).join('');
+}
+function responder(i){
+if(respondeu)return;
+respondeu=true;
+if(i===perguntas[rodada].c){
+moedas+=10;
+localStorage.setItem('pixcoins',moedas);
+document.getElementById('resultado').textContent='🎉 Acertou! +10 moedas demonstrativas.';
+}else{
+document.getElementById('resultado').textContent='Não foi dessa vez!';
+}
+atualizar();
+document.getElementById('proxima').hidden=false;
+}
+function nova(){
+rodada=(rodada+1)%perguntas.length;
+mostrar();
+}
+mostrar();
+atualizar();
+function episodioVoltar(){}
+</script>
+</body>
+</html>
